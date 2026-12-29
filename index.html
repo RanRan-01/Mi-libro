@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Libro de cuentas</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f1e1b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="Libro de cuentas por quincena con ingresos, gastos y sobrante, más una semana de gimnasio y comidas. Se editan los campos y quedan guardados en el navegador. Diseño oscuro.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,500&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:#132420;
+    --paper:#0f1e1b;
+    --panel:#16302a;
+    --panel-2:#1c3a32;
+    --line:#2c4d43;
+    --gold:#d3a84c;
+    --gold-soft:#8f7538;
+    --mint:#7fc9a8;
+    --coral:#e2705a;
+    --text:#eee7d8;
+    --text-dim:#9db3a9;
+    --text-faint:#5f7a70;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(ellipse at top left, #163229 0%, var(--paper) 55%);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    padding:32px 16px 80px;
+    min-height:100vh;
+  }
+
+  .wrap{max-width:800px;margin:0 auto;}
+
+  header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    border-bottom:1px solid var(--line);
+    padding-bottom:18px;
+    margin-bottom:8px;
+  }
+  .brand{
+    font-family:'Newsreader', serif;
+    font-size:30px;
+    font-weight:600;
+    letter-spacing:0.2px;
+    color:var(--text);
+  }
+  .brand em{font-style:italic;color:var(--gold);}
+
+  .section-label{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:40px 0 16px;
+  }
+  .section-label .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--paper);
+    background:var(--gold);
+    padding:3px 7px;
+    border-radius:2px;
+    font-weight:600;
+  }
+  .section-label h2{
+    font-family:'Newsreader',serif;
+    font-weight:600;
+    font-style:italic;
+    font-size:19px;
+    margin:0;
+    color:var(--text);
+  }
+  .section-label .rule{flex:1;height:1px;background:var(--line);}
+
+  .quincenas{display:grid;grid-template-columns:1fr;gap:16px;}
+  @media(min-width:640px){.quincenas{grid-template-columns:1fr 1fr;}}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:20px 20px 18px;
+    position:relative;
+  }
+  .card h3{
+    font-family:'Newsreader',serif;
+    font-size:22px;
+    font-weight:600;
+    margin:2px 0 14px;
+    color:var(--text);
+  }
+  .card h3 .day{color:var(--gold);}
+
+  .inputs-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .field{
+    flex:1;
+    min-width:88px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:7px 10px;
+  }
+  .field label{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9px;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    color:var(--text-faint);
+    margin-bottom:3px;
+  }
+  .field .pfx{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--text-dim);
+  }
+  .field input{
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--gold);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13.5px;
+    font-weight:600;
+    width:100%;
+    padding:0;
+  }
+  .field input:focus{color:var(--mint);}
+  .field input::-webkit-outer-spin-button,
+  .field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .field input[type=number]{-moz-appearance:textfield;}
+
+  .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:7px 0;
+    border-bottom:1px dashed var(--line);
+    font-size:13.5px;
+  }
+  .row:last-of-type{border-bottom:none;}
+  .row .c{color:var(--text-dim);}
+  .row .m{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--text);
+    font-weight:500;
+  }
+  .row.extra .m{color:var(--coral);}
+  .row.extra .c{color:var(--coral);opacity:0.85;}
+  .row.dyn .m{color:var(--gold);}
+
+  .row.abono-row .c{color:var(--mint);}
+  .row.abono-row .m{
+    display:flex;align-items:center;gap:2px;color:var(--mint);
+  }
+  .abono-input{
+    background:transparent;
+    border:none;
+    outline:none;
+    border-bottom:1px dashed var(--mint);
+    color:var(--mint);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13.5px;
+    font-weight:600;
+    width:72px;
+    text-align:right;
+    padding:0 0 1px;
+  }
+  .abono-input:focus{background:rgba(127,201,168,0.08);}
+  .abono-input::-webkit-outer-spin-button,
+  .abono-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .abono-input[type=number]{-moz-appearance:textfield;}
+
+  .line-input{
+    background:transparent;
+    border:none;
+    outline:none;
+    border-bottom:1px dashed var(--line);
+    color:var(--text);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13.5px;
+    font-weight:500;
+    width:72px;
+    text-align:right;
+    padding:0 0 1px;
+  }
+  .line-input:focus{background:rgba(211,168,76,0.08);border-bottom-color:var(--gold);color:var(--gold);}
+  .line-input::-webkit-outer-spin-button,
+  .line-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .line-input[type=number]{-moz-appearance:textfield;}
+  .row.extra .line-input{color:var(--coral);border-bottom-color:var(--coral);}
+  .row .m .pfx{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--text-dim);
+    font-size:13px;
+  }
+
+  .subtotal{
+    display:flex;
+    justify-content:space-between;
+    margin-top:8px;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--text-dim);
+  }
+
+  .sobrante{
+    margin-top:14px;
+    background:var(--panel-2);
+    border-radius:4px;
+    padding:12px 14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .sobrante .label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--mint);
+    font-weight:600;
+  }
+  .sobrante .val{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:19px;
+    font-weight:600;
+    color:var(--mint);
+  }
+
+  .badge-confirmed{
+    position:absolute;
+    top:16px; right:16px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;
+    color:var(--gold);
+    border:1px solid var(--gold-soft);
+    padding:2px 6px;
+    border-radius:20px;
+    letter-spacing:0.5px;
+  }
+
+  .footnote{
+    margin-top:16px;
+    font-size:12px;
+    color:var(--text-faint);
+    line-height:1.6;
+    border-left:2px solid var(--coral);
+    padding-left:12px;
+  }
+  .footnote b{color:var(--coral);font-weight:600;}
+
+  /* DAY CARDS */
+  .days{display:flex;flex-direction:column;gap:12px;}
+  .day-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:16px 18px 6px;
+  }
+  .day-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:12px;
+    padding-bottom:12px;
+    margin-bottom:8px;
+    border-bottom:1px solid var(--line);
+  }
+  .day-name{
+    font-family:'Newsreader',serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:19px;
+    color:var(--gold);
+    white-space:nowrap;
+  }
+  .gym-field{
+    flex:1;
+    text-align:right;
+  }
+  .gym-field .editable{
+    color:var(--mint);
+    font-weight:600;
+    font-size:14px;
+    display:inline-block;
+    min-width:20px;
+  }
+  .gym-field .editable:empty:before{color:var(--text-faint);font-weight:400;}
+
+  .meal-field{
+    padding:9px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .meal-field:last-child{border-bottom:none;}
+  .meal-field label{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--text-faint);
+    margin-bottom:3px;
+  }
+  .meal-field .editable{
+    font-size:14px;
+    color:var(--text);
+    min-height:18px;
+  }
+
+  .editable{outline:none;}
+  .editable:empty:before{content:attr(data-ph);color:var(--text-faint);}
+  .editable:focus{background:rgba(211,168,76,0.08);border-radius:3px;}
+
+  .save-note{
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--text-faint);
+    margin-top:10px;
+    opacity:0;
+    transition:opacity .4s;
+  }
+  .save-note.show{opacity:1;}
+
+  footer{
+    margin-top:50px;
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    color:var(--text-faint);
+    letter-spacing:0.5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">Libro de <em>cuentas</em></div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);text-align:right;">editable por quincena →</div>
+  </header>
+
+  <!-- FINANZAS -->
+  <div class="section-label">
+    <span class="num">01</span>
+    <h2>Quincenas</h2>
+    <span class="rule"></span>
+  </div>
+
+  <div class="quincenas">
+
+    <div class="card" data-card="q15">
+      <span class="badge-confirmed">seguro moto aquí</span>
+      <h3>Quincena <span class="day">15</span></h3>
+
+      <div class="inputs-row">
+        <div class="field">
+          <label>Ingreso</label>
+          <span class="pfx">₡ <input type="number" class="ingreso" data-key="q15-ingreso" value="0"></span>
+        </div>
+        <div class="field">
+          <label>Tipo cambio ($1)</label>
+          <span class="pfx">₡ <input type="number" class="tc-input" data-key="q15-tc" value="450"></span>
+        </div>
+      </div>
+
+      <div class="row"><span class="c">Gimnasio</span><span class="m"><span class="pfx">₡</span><input type="number" class="line-input" data-key="q15-gimnasio" value="0"></span></div>
+      <div class="row"><span class="c">Pasajes Uber</span><span class="m"><span class="pfx">₡</span><input type="number" class="line-input" data-key="q15-uber" value="0"></span></div>
+      <div class="row"><span class="c">Tarjeta · mínimo 1</span><span class="m"><span class="pfx">₡</span><input type="number" class="line-input" data-key="q15-min1" value="0"></span></div>
+      <div class="row dyn"><span class="c">Tarjeta · mínimo 2</span><span class="m tarjeta2">$25 ≈ ₡11,250</span></div>
+      <div class="row"><span class="c">Seguro Moto</span><span class="m"><span class="pfx">₡</span><input type="number" class="line-input" data-key="q15-moto" value="0"></span></div>
+      <div class="row abono-row">
+        <span class="c">Abono extra tarjeta</span>
+        <span class="m">₡ <input type="number" class="abono-input" data-key="q15-abono" value="0"></span>
+      </div>
+
+      <div class="subtotal"><span>Subtotal</span><span class="subtotal-val">₡95,885</span></div>
+
+      <div class="sobrante">
+        <span class="label">Sobrante</span>
+        <span class="val sobrante-val">₡54,115</span>
+      </div>
+    </div>
+
+    <div class="card" data-card="q30">
+      <h3>Quincena <span class="day">30</span></h3>
+
+      <div class="inputs-row">
+        <div class="field">
+          <label>Ingreso</label>
+          <span class="pfx">₡ <input type="number" class="ingreso" data-key="q30-ingreso" value="0"></span>
+        </div>
+        <div class="field">
+          <label>Tipo cambio ($1)</label>
+          <span class="pfx">₡ <input type="number" class="tc-input" data-key="q30-tc" value="450"></span>
+        </div>
+      </div>
+
+      <div class="row"><span class="c">Dentista</span><span class="m"><span class="pfx">₡</span><input type="number" class="line-input" data-key="q30-dentista" value="0"></span></div>
+      <div class="row"><span class="c">Pago Claro</span><span class="m"><span class="pfx">₡</span><input type="number" class="line-input" data-key="q30-claro" value="0"></span></div>
+      <div class="row"><span class="c">Pasajes Uber</span><span class="m"><span class="pfx">₡</span><input type="number" class="line-input" data-key="q30-uber" value="0"></span></div>
+      <div class="row"><span class="c">Tarjeta · mínimo 1</span><span class="m"><span class="pfx">₡</span><input type="number" class="line-input" data-key="q30-min1" value="0"></span></div>
+      <div class="row dyn"><span class="c">Tarjeta · mínimo 2</span><span class="m tarjeta2">$25 ≈ ₡11,250</span></div>
+      <div class="row abono-row">
+        <span class="c">Abono extra tarjeta</span>
+        <span class="m">₡ <input type="number" class="abono-input" data-key="q30-abono" value="0"></span>
+      </div>
+
+      <div class="subtotal"><span>Subtotal</span><span class="subtotal-val">₡77,250</span></div>
+
+      <div class="sobrante">
+        <span class="label">Sobrante</span>
+        <span class="val sobrante-val">₡72,750</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footnote">
+    <b>Gasolina (₡10,000/quincena)</b> — en pausa, fuera del cálculo mientras la moto no esté en uso. Cuando vuelva a circular, restá ese monto al sobrante de la quincena correspondiente.
+  </div>
+
+  <!-- RUTINA + COMIDAS -->
+  <div class="section-label">
+    <span class="num">02</span>
+    <h2>Semana: gimnasio y comidas</h2>
+    <span class="rule"></span>
+  </div>
+
+  <div class="days" id="daysWrap">
+  </div>
+
+  <div class="save-note" id="saveNote">guardado ✓</div>
+
+  <footer>libro de cuentas · quincenas 15 &amp; 30</footer>
+
+</div>
+
+<script>
+// Guarda en el navegador cuando window.storage no existe
+if (!window.storage) {
+  window.storage = {
+    get: async k => { const v = localStorage.getItem('libro:' + k); return v === null ? null : { value: v }; },
+    set: async (k, v) => localStorage.setItem('libro:' + k, v)
+  };
+}
+</script>
+
+<script>
+(async function(){
+  const note = document.getElementById('saveNote');
+  let noteTimeout;
+  function flashSave(){
+    note.classList.add('show');
+    note.style.cssText='position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px))';
+    clearTimeout(noteTimeout);
+    noteTimeout = setTimeout(()=>note.classList.remove('show'), 1200);
+  }
+  function fmt(n){
+    return '₡' + Math.round(n).toLocaleString('es-CR');
+  }
+
+  // ---- Finance calc ----
+  const CARD_USD = 25;
+
+  function recalc(cardEl){
+    const ingreso = parseFloat(cardEl.querySelector('.ingreso').value) || 0;
+    const tc = parseFloat(cardEl.querySelector('.tc-input').value) || 0;
+    const abono = parseFloat(cardEl.querySelector('.abono-input').value) || 0;
+    const tarjeta2Colones = CARD_USD * tc;
+
+    let fixedSum = 0;
+    cardEl.querySelectorAll('.line-input').forEach(inp=>{
+      fixedSum += parseFloat(inp.value) || 0;
+    });
+
+    const subtotal = fixedSum + tarjeta2Colones + abono;
+    const sobrante = ingreso - subtotal;
+
+    cardEl.querySelector('.tarjeta2').textContent = `$${CARD_USD} ≈ ${fmt(tarjeta2Colones)}`;
+    cardEl.querySelector('.subtotal-val').textContent = fmt(subtotal);
+    cardEl.querySelector('.sobrante-val').textContent = fmt(sobrante);
+  }
+
+  const cards = document.querySelectorAll('.card[data-card]');
+  for(const card of cards){
+    const allInputs = [
+      card.querySelector('.ingreso'),
+      card.querySelector('.tc-input'),
+      card.querySelector('.abono-input'),
+      ...card.querySelectorAll('.line-input')
+    ];
+    for(const input of allInputs){
+      try{
+        const res = await window.storage.get(input.dataset.key, false);
+        if(res && res.value != null){ input.value = res.value; }
+      }catch(e){ /* nothing saved yet */ }
+    }
+    recalc(card);
+    for(const input of allInputs){
+      input.addEventListener('input', ()=>recalc(card));
+      input.addEventListener('input', async ()=>{
+        try{
+          await window.storage.set(input.dataset.key, input.value, false);
+          flashSave();
+        }catch(e){ console.error(e); note.textContent='⚠ no se pudo guardar'; flashSave(); }
+      });
+    }
+  }
+
+  // ---- Day cards (gym + meals stacked) ----
+  const DAYS = [
+    {key:'lun', name:'Lunes', gymPh:'ej. Pecho', gymDefault:'Pecho'},
+    {key:'mar', name:'Martes', gymPh:'ej. Espalda'},
+    {key:'mie', name:'Miércoles', gymPh:'ej. Pierna'},
+    {key:'jue', name:'Jueves', gymPh:'ej. Hombro'},
+    {key:'vie', name:'Viernes', gymPh:'ej. Brazo'},
+    {key:'sab', name:'Sábado', gymPh:'ej. Cardio'},
+    {key:'dom', name:'Domingo', gymPh:'ej. Descanso'}
+  ];
+  const MEALS = [
+    {key:'desayuno', label:'Desayuno'},
+    {key:'almuerzo', label:'Almuerzo'},
+    {key:'cena', label:'Cena'}
+  ];
+
+  const daysWrap = document.getElementById('daysWrap');
+  DAYS.forEach(day=>{
+    const card = document.createElement('div');
+    card.className = 'day-card';
+
+    const top = document.createElement('div');
+    top.className = 'day-top';
+    top.innerHTML = `
+      <span class="day-name">${day.name}</span>
+      <span class="gym-field"><div class="editable" contenteditable="true" data-key="${day.key}-gym" data-ph="${day.gymPh}">${day.gymDefault||''}</div></span>
+    `;
+    card.appendChild(top);
+
+    MEALS.forEach(meal=>{
+      const field = document.createElement('div');
+      field.className = 'meal-field';
+      field.innerHTML = `
+        <label>${meal.label}</label>
+        <div class="editable" contenteditable="true" data-key="${day.key}-${meal.key}" data-ph="Escribí aquí..."></div>
+      `;
+      card.appendChild(field);
+    });
+
+    daysWrap.appendChild(card);
+  });
+
+  const editables = document.querySelectorAll('.editable');
+  for(const el of editables){
+    const key = el.dataset.key;
+    try{
+      const res = await window.storage.get(key, false);
+      if(res && res.value != null){ el.textContent = res.value; }
+    }catch(e){ /* no value saved yet */ }
+  }
+  editables.forEach(el=>{
+    el.addEventListener('input', async ()=>{
+      const key = el.dataset.key;
+      const value = el.textContent.trim();
+      try{
+        await window.storage.set(key, value, false);
+        flashSave();
+      }catch(e){ console.error(e); note.textContent='⚠ no se pudo guardar'; flashSave(); }
+    });
+    el.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){ e.preventDefault(); el.blur(); }
+    });
+  });
+})();
+</script>
+
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+</body>
+</html>
